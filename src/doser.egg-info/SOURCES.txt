@@ -1,0 +1,9 @@
+pyproject.toml
+src/doser/__init__.py
+src/doser/main.py
+src/doser.egg-info/PKG-INFO
+src/doser.egg-info/SOURCES.txt
+src/doser.egg-info/dependency_links.txt
+src/doser.egg-info/entry_points.txt
+src/doser.egg-info/requires.txt
+src/doser.egg-info/top_level.txt

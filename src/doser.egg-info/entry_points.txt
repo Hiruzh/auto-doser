@@ -1,0 +1,2 @@
+[console_scripts]
+doser = doser.main:main

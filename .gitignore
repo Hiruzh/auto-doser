@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Test / tooling caches
+.pytest_cache/
+.ruff_cache/
+
+# Build output
+dist/
+build/
+
+# Local configuration / secrets
+.env
+config/config.yaml
+
+# Editors
+.idea/
+.vscode/
