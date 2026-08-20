@@ -7,7 +7,9 @@ authors = [
     { name = "Anton Wilén", email = "anton.wilen.0207@gmail.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "lgpio>=0.2.2.0; platform_machine == 'aarch64'",
+]
 
 [project.scripts]
 auto-doser = "auto_doser.main:main"
