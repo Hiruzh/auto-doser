@@ -1,0 +1,19 @@
+[Unit]
+Description=Auto Doser
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=auto-doser
+Group=auto-doser
+WorkingDirectory=/opt/auto-doser
+ExecStart=/opt/auto-doser/.venv/bin/auto-doser
+
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
