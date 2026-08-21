@@ -25,8 +25,7 @@ class CalibrationService:
         self._elapsed_time = None
         
         self._pump = self._pump_repository.get_by_id(pump_id)
-        if self._pump is None:
-            raise ValueError(f"Pump with ID {pump_id} not found.")
+        
         self._hardware.start(self._pump)
 
         self._start_time = self._clock.now()

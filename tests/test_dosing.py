@@ -7,7 +7,8 @@ from tests.fakes.fake_pump_repository import FakePumpRepository
 from tests.fakes.fake_sleeper import FakeSleeper
 
 
-def test_dose_executor_doses_requested_volume() -> None:
+@pytest.mark.asyncio
+async def test_dose_executor_doses_requested_volume() -> None:
     pump = Pump(
         id=1,
         name="Test pump",
@@ -27,7 +28,7 @@ def test_dose_executor_doses_requested_volume() -> None:
         sleeper=sleeper,
     )
 
-    executor.execute(
+    await executor.execute(
         DoseRequest(
             pump_id=1,
             volume_ml=5.0,
@@ -38,7 +39,9 @@ def test_dose_executor_doses_requested_volume() -> None:
     assert sleeper.sleep_calls == [10.0]
     assert hardware.stopped_pumps == [1]
 
-def test_pump_is_stopped_if_execution_fails() -> None:
+
+@pytest.mark.asyncio
+async def test_pump_is_stopped_if_execution_fails() -> None:
     pump = Pump(
         id=1,
         name="Test pump",
@@ -52,10 +55,19 @@ def test_pump_is_stopped_if_execution_fails() -> None:
     hardware = FakePumpHardware()
     sleeper = FakeSleeper(error=RuntimeError("Test failure"))
 
-    executor = DoseExecutor(repository, hardware, sleeper)
+    executor = DoseExecutor(
+        pump_repository=repository,
+        hardware=hardware,
+        sleeper=sleeper,
+    )
 
     with pytest.raises(RuntimeError):
-            executor.execute(DoseRequest(pump_id=1, volume_ml=5.0))
+        await executor.execute(
+            DoseRequest(
+                pump_id=1,
+                volume_ml=5.0,
+            )
+        )
 
     assert hardware.started_pumps == [1]
     assert hardware.stopped_pumps == [1]

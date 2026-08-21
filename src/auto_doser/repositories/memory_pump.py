@@ -9,8 +9,10 @@ class MemoryPumpRepository:
 
     def get_by_id(self, pump_id: int) -> Pump:
         """Retrieve a pump by its ID."""
-
-        return self.pumps.get(pump_id)
+        try:
+            return self.pumps[pump_id]
+        except KeyError:
+            raise ValueError(f"Pump with ID {pump_id} not found.")
 
     def save_pump(self, pump: Pump) -> None:
         """Save or update a pump in the repository."""
