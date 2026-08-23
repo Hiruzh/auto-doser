@@ -2,7 +2,7 @@ from auto_doser.application.calibration import CalibrationService
 from auto_doser.application.monotonic_clock import MonotonicClock
 from auto_doser.domain.pump import Pump
 from auto_doser.hardware.lgpio_pump import LgpioPumpHardware
-from auto_doser.repositories.memory_pump import MemoryPumpRepository
+from auto_doser.repositories.pump.memory_pump import MemoryPumpRepository
 
 pump = Pump(
     id=1,

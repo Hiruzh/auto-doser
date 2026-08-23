@@ -16,3 +16,9 @@ class RepositoryInitializationError(RuntimeError):
 
 class PumpNotFoundError(RuntimeError):
     pass
+
+class ScheduleNotFoundError(RuntimeError):
+    pass
+
+class ScheduleAlreadyExistsError(RuntimeError):
+    pass

@@ -6,7 +6,7 @@ from auto_doser.application.execution_coordinator import (
     ExecutionCoordinator,
 )
 from auto_doser.domain.pump import Pump
-from auto_doser.repositories.pump import PumpRepository
+from auto_doser.repositories.pump.pump import PumpRepository
 
 
 class Terminal:

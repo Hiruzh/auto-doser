@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from auto_doser.application.sleeper.sleeper import Sleeper
 from auto_doser.hardware.base import PumpHardware
-from auto_doser.repositories.pump import PumpRepository
+from auto_doser.repositories.pump.pump import PumpRepository
 
 
 @dataclass(slots=True, frozen=True)

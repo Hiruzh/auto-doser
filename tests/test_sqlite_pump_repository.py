@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from auto_doser.domain.pump import Pump
-from auto_doser.repositories.sqlite_pump import SQLitePumpRepository
+from auto_doser.repositories.pump.sqlite_pump import SQLitePumpRepository
 
 
 def test_save_and_get_pump(tmp_path: Path) -> None:
@@ -30,6 +30,7 @@ def test_save_and_get_pump(tmp_path: Path) -> None:
     assert loaded_pump.pwm_duty_cycle == 0.5
     assert loaded_pump.calibration_ml_per_second == 0.3462
     assert loaded_pump.is_active is True
+
 
 def test_update_pump(tmp_path: Path) -> None:
     db_path = tmp_path / "test.db"
@@ -155,3 +156,28 @@ def test_saved_pumps_get_different_ids(tmp_path: Path) -> None:
     assert saved_first.id is not None
     assert saved_second.id is not None
     assert saved_first.id != saved_second.id
+
+
+def test_delete_pump(tmp_path: Path) -> None:
+    repository = SQLitePumpRepository(str(tmp_path / "test.db"))
+    saved_pump = repository.save_pump(
+        Pump(
+            name="Test pump",
+            gpio_pin=17,
+            pwm_duty_cycle=0.5,
+            calibration_ml_per_second=None,
+            is_active=True,
+        )
+    )
+
+    repository.delete(saved_pump.id)
+
+    with pytest.raises(PumpNotFoundError):
+        repository.get_by_id(saved_pump.id)
+
+
+def test_delete_nonexistent_pump_raises_error(tmp_path: Path) -> None:
+    repository = SQLitePumpRepository(str(tmp_path / "test.db"))
+
+    with pytest.raises(PumpNotFoundError):
+        repository.delete(999)

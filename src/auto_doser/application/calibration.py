@@ -3,7 +3,7 @@ from auto_doser.application.clock import Clock
 from auto_doser.domain.pump import Pump
 from auto_doser.exceptions import PumpStopError
 from auto_doser.hardware.base import PumpHardware
-from auto_doser.repositories.pump import PumpRepository
+from auto_doser.repositories.pump.pump import PumpRepository
 
 
 class CalibrationService:
