@@ -30,6 +30,16 @@ class CalibrationService:
 
         self._start_time = self._clock.now()
 
+    def abort_calibration(self) -> None:
+        if self._pump is None or self._start_time is None:
+            raise ValueError("Calibration was not started.")
+        
+        
+        self._hardware.stop(self._pump)
+        
+        self._pump = None
+        self._start_time = None
+        self._elapsed_time = None
 
     def stop_calibration(self) -> None:
 

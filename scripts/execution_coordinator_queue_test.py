@@ -1,6 +1,6 @@
 
 from auto_doser.application.calibration import CalibrationService
-from auto_doser.application.dosing import DoseExecutor, DoseRequest
+from auto_doser.application.dosing import DoseExecutor
 from auto_doser.application.execution_coordinator import ExecutionCoordinator
 from auto_doser.application.monotonic_clock import MonotonicClock
 from auto_doser.application.sleeper.real_sleeper import RealSleeper
