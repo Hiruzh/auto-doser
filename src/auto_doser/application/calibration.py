@@ -70,7 +70,7 @@ class CalibrationService:
         # Calculate the new calibration value based on the measured volume and elapsed time
         calibration_ml_per_second = volume_ml / self._elapsed_time
         self._pump.calibration_ml_per_second = calibration_ml_per_second
-        self._pump_repository.save_pump(self._pump)
+        self._pump_repository.update_pump(self._pump)
 
         # Reset the state after calibration is complete
         self._pump = None

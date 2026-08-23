@@ -1,3 +1,4 @@
+
 from auto_doser.domain.pump import Pump
 
 
@@ -14,6 +15,17 @@ class MemoryPumpRepository:
         except KeyError:
             raise ValueError(f"Pump with ID {pump_id} not found.")
 
-    def save_pump(self, pump: Pump) -> None:
+    def save_pump(self, pump: Pump) -> Pump:
         """Save or update a pump in the repository."""
-        self.pumps[pump.id] = pump
+        if pump.id is not None:
+            self.pumps[pump.id] = pump
+        return pump
+
+    def update_pump(self, pump:Pump) -> Pump:
+        """Save or update a pump in the repository."""
+        if pump.id is not None:
+            self.pumps[pump.id] = pump
+        return pump
+
+    def get_all(self) -> list[Pump]:
+        return list(self.pumps.values())

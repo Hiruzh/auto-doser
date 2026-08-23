@@ -7,7 +7,7 @@ from auto_doser.domain.pump import Pump
 class LgpioPumpHardware:
     PWM_FREQUENCY_HZ = 10_000
     def __init__(self) -> None:
-        self._chip: lgpio.gpiochip_open(0) # type: ignore
+        self._chip: int = lgpio.gpiochip_open(0) # type: ignore
         self._claimed_pins: set[int] = set()
 
     def _ensure_claimed(self, pump: Pump) -> None:

@@ -10,7 +10,7 @@ from auto_doser.exceptions import (
 
 
 class SQLitePumpRepository:
-    """Interface for pump repository operations."""
+    
     _db_path: str
     def __init__(self, db_path: str) -> None:
         self._initialize_db(db_path)
@@ -129,4 +129,33 @@ class SQLitePumpRepository:
              raise RepositoryInitializationError(
                   "Failed to initialize pump repository"
              ) from error
-        
+
+    def get_all(self) -> list[Pump]:
+        with sqlite3.connect(self._db_path) as connection:
+            connection.row_factory = sqlite3.Row
+
+            results = connection.execute(
+                """
+                SELECT
+                    id,
+                    name,
+                    gpio_pin,
+                    pwm_duty_cycle,
+                    calibration_ml_per_second,
+                    is_active
+                FROM pumps
+                ORDER BY id
+                """
+            ).fetchall()
+
+        return [
+            Pump(
+                id=result["id"],
+                name=result["name"],
+                gpio_pin=result["gpio_pin"],
+                pwm_duty_cycle=result["pwm_duty_cycle"],
+                calibration_ml_per_second=result["calibration_ml_per_second"],
+                is_active=bool(result["is_active"]),
+            )
+            for result in results
+        ]

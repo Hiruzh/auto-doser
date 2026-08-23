@@ -1,20 +1,55 @@
-import logging
-import time
+import asyncio
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
-)
+from auto_doser.application.calibration import CalibrationService
+from auto_doser.application.dosing import DoseExecutor
+from auto_doser.application.execution_coordinator import ExecutionCoordinator
+from auto_doser.application.monotonic_clock import MonotonicClock
+from auto_doser.application.sleeper.real_sleeper import RealSleeper
+from auto_doser.hardware.lgpio_pump import LgpioPumpHardware
+from auto_doser.repositories.sqlite_pump import SQLitePumpRepository
+from auto_doser.terminal import Terminal
 
-logger = logging.getLogger(__name__)
 
+async def main() -> None:
+    repository = SQLitePumpRepository("auto_doser.db")
+    hardware = LgpioPumpHardware()
+    sleeper = RealSleeper()
+    clock = MonotonicClock()
 
-def main() -> None:
-    logger.info("Auto Doser started")
+    dosing_executor = DoseExecutor(
+        pump_repository=repository,
+        hardware=hardware,
+        sleeper=sleeper,
+    )
 
-    while True:
-        time.sleep(60)
+    calibration_service = CalibrationService(
+        pump_repository=repository,
+        hardware=hardware,
+        clock=clock,
+    )
+
+    coordinator = ExecutionCoordinator(
+        dosing_executor=dosing_executor,
+        calibration_service=calibration_service,
+    )
+
+    worker = asyncio.create_task(coordinator.run())
+
+    terminal = Terminal(
+        pump_repository=repository,
+        coordinator=coordinator,
+    )
+
+    try:
+        await terminal.run()
+    finally:
+        worker.cancel()
+
+        try:
+            await worker
+        except asyncio.CancelledError:
+            pass
 
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
