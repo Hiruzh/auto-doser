@@ -4,12 +4,13 @@ from dataclasses import dataclass
 @dataclass(slots=True)
 class Pump:
     """Represents a pump in the auto-doser system."""
-    id: int
+    
     name: str
     gpio_pin: int  # GPIO pin number for controlling the pump
     pwm_duty_cycle: float  # PWM duty cycle for controlling the pump speed
-    calibration_ml_per_second: float  # Flow rate in milliliters per second for calibration
+    calibration_ml_per_second: float | None  # Flow rate in milliliters per second for calibration
     is_active: bool = False
+    id: int | None = None
 
     def __post_init__(self):
         """Post-initialization to validate the pump parameters."""

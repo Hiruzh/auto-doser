@@ -4,3 +4,15 @@ class PumpHardwareError(Exception):
 
 class PumpStopError(PumpHardwareError):
     pass
+
+class DatabaseNotInitializedError(RuntimeError):
+    pass
+
+class PumpAlreadyExistsError(RuntimeError):
+    pass
+
+class RepositoryInitializationError(RuntimeError):
+    pass
+
+class PumpNotFoundError(RuntimeError):
+    pass
