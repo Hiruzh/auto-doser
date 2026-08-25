@@ -1,7 +1,7 @@
 from auto_doser.domain.schedule import DoseSchedule
 
 
-class ScheduleRepository():
+class ScheduleRepository:
     def get_by_id(self, schedule_id: int) -> DoseSchedule:
         ...
 

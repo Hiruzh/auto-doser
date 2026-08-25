@@ -9,6 +9,7 @@ from auto_doser.exceptions import (
 )
 from auto_doser.repositories.schedule.sqlite_schedule import SQLiteScheduleRepository
 
+
 @pytest.fixture
 def repository(tmp_path) -> SQLiteScheduleRepository:
     db_path = tmp_path / "test.db"

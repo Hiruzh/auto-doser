@@ -1,5 +1,5 @@
 
-from auto_doser.application.clock import Clock
+from auto_doser.application.clock.monotonic_clock import MonotonicClock as Clock
 from auto_doser.domain.pump import Pump
 from auto_doser.exceptions import PumpStopError
 from auto_doser.hardware.base import PumpHardware
