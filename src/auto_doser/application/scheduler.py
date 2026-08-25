@@ -55,40 +55,66 @@ class Scheduler:
         )
 
     async def run(self) -> None:
-        
         while True:
-            
-            
-            active_schedules: list[DoseSchedule] = self._schedule_repository.get_active()
-            
+            active_schedules = self._schedule_repository.get_active()
+
+            print(
+                f"Scheduler found {len(active_schedules)} active schedules",
+                flush=True,
+            )
+
             if not active_schedules:
                 await asyncio.sleep(30)
                 continue
 
             now = self._clock.now()
 
-            scheduled_doses =  [
+            print(f"Scheduler time: {now}", flush=True)
+
+            scheduled_doses = [
                 self.calculate_next_dose(schedule, now)
                 for schedule in active_schedules
             ]
-            
+
             schedules_by_id = {
-                schedule.id:schedule
+                schedule.id: schedule
                 for schedule in active_schedules
                 if schedule.id is not None
             }
-    
+
+            for dose in scheduled_doses:
+                print(
+                    f"Scheduled: schedule={dose.schedule_id}, "
+                    f"pump={dose.pump_id}, "
+                    f"volume={dose.volume_ml}, "
+                    f"run_at={dose.run_at}",
+                    flush=True,
+                )
+
             while scheduled_doses:
                 next_dose = min(
                     scheduled_doses,
-                    key=lambda dose: dose.run_at
+                    key=lambda dose: dose.run_at,
                 )
+
                 delay = (
                     next_dose.run_at - self._clock.now()
                 ).total_seconds()
 
+                print(
+                    f"Next dose: {next_dose.run_at}, "
+                    f"delay={delay:.1f}s",
+                    flush=True,
+                )
+
                 if delay > 0:
                     await asyncio.sleep(delay)
+
+                print(
+                    f"DISPATCHING pump {next_dose.pump_id}, "
+                    f"{next_dose.volume_ml} ml",
+                    flush=True,
+                )
 
                 await self._execution_coordinator.submit_dose(
                     DoseRequest(
@@ -96,12 +122,18 @@ class Scheduler:
                         volume_ml=next_dose.volume_ml,
                     )
                 )
-                schedule = schedules_by_id[next_dose.schedule_id]
+
+                schedule = schedules_by_id[
+                    next_dose.schedule_id
+                ]
+
                 scheduled_doses.remove(next_dose)
+
                 following_dose = self.calculate_following_dose(
                     schedule,
                     next_dose,
                 )
+
                 scheduled_doses.append(following_dose)
             
 
