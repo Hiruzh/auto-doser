@@ -26,6 +26,7 @@ class Scheduler:
         self._schedule_repository = scheduleRepository
         self._execution_coordinator = executionCoordinator
         self._clock = clock
+        self._schedules_changed = asyncio.Event()
 
     @staticmethod
     def calculate_next_dose(schedule: DoseSchedule, now: datetime) -> ScheduledDose:
@@ -64,7 +65,8 @@ class Scheduler:
             )
 
             if not active_schedules:
-                await asyncio.sleep(30)
+                await self._schedules_changed.wait()
+                self._schedules_changed.clear()
                 continue
 
             now = self._clock.now()
@@ -108,8 +110,21 @@ class Scheduler:
                 )
 
                 if delay > 0:
-                    await asyncio.sleep(delay)
+                    try:
+                        await asyncio.wait_for(
+                            self._schedules_changed.wait(),
+                            timeout=delay,
+                        )
+                    except TimeoutError:
+                        # Timeout = tiden för dosen har kommit.
+                        pass
+                    else:
+                        # Event = ett schema har ändrats.
+                        self._schedules_changed.clear()
 
+                        # Börja om och läs schedules igen.
+                        break
+                    
                 print(
                     f"DISPATCHING pump {next_dose.pump_id}, "
                     f"{next_dose.volume_ml} ml",
@@ -136,7 +151,8 @@ class Scheduler:
 
                 scheduled_doses.append(following_dose)
             
-
+    def schedules_changed(self) -> None:
+        self._schedules_changed.set()
             
     @staticmethod
     def calculate_following_dose(

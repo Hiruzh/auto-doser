@@ -59,6 +59,7 @@ async def main() -> None:
         pump_repository=pump_repository,
         schedule_repository=schedule_repository,
         coordinator=coordinator,
+        scheduler=scheduler
     )
 
     try:

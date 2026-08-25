@@ -6,6 +6,7 @@ from auto_doser.application.execution_coordinator import (
     CalibrationRequest,
     ExecutionCoordinator,
 )
+from auto_doser.application.scheduler import Scheduler
 from auto_doser.domain.pump import Pump
 from auto_doser.domain.schedule import DoseSchedule
 from auto_doser.repositories.pump.pump import PumpRepository
@@ -18,17 +19,22 @@ class Terminal:
         pump_repository: PumpRepository,
         schedule_repository: ScheduleRepository,
         coordinator: ExecutionCoordinator,
+        scheduler: Scheduler,
     ) -> None:
         self._pump_repository = pump_repository
         self._schedule_repository = schedule_repository
         self._coordinator = coordinator
+        self._scheduler = scheduler
 
     async def run(self) -> None:
         while True:
             self._print_menu()
 
             choice = (
-                await asyncio.to_thread(input, "> ")
+                await asyncio.to_thread(
+                    input,
+                    "> ",
+                )
             ).strip()
 
             try:
@@ -203,15 +209,12 @@ class Terminal:
 
         pump.pwm_duty_cycle = pwm_duty_cycle
 
-        updated_pump = (
-            self._pump_repository.update_pump(
-                pump
-            )
+        updated_pump = self._pump_repository.update_pump(
+            pump
         )
 
         print(
-            f"PWM duty cycle for "
-            f"{updated_pump.name} "
+            f"PWM duty cycle for {updated_pump.name} "
             f"changed to "
             f"{updated_pump.pwm_duty_cycle:.0%}."
         )
@@ -314,7 +317,7 @@ class Terminal:
                 f"{schedule.daily_volume_ml:.2f} ml/day | "
                 f"{schedule.doses_per_day} doses/day | "
                 f"{dose_volume:.2f} ml/dose | "
-                f"start {schedule.start_time.strftime('%H:%M')} | "
+                f"start {schedule.start_time.strftime('%H:%M')} UTC | "
                 f"{status}"
             )
 
@@ -326,8 +329,7 @@ class Terminal:
             )
         )
 
-        # Verify that the pump exists before creating
-        # a schedule for it.
+        # Verify that the pump exists.
         self._pump_repository.get_by_id(
             pump_id
         )
@@ -359,7 +361,7 @@ class Terminal:
         start_time_input = (
             await asyncio.to_thread(
                 input,
-                "Start time (HH:MM): ",
+                "Start time UTC (HH:MM): ",
             )
         ).strip()
 
@@ -376,11 +378,12 @@ class Terminal:
             is_active=True,
         )
 
-        saved_schedule = (
-            self._schedule_repository.save(
-                schedule
-            )
+        saved_schedule = self._schedule_repository.save(
+            schedule
         )
+
+        # Wake Scheduler so it reloads its execution plan immediately.
+        self._scheduler.schedules_changed()
 
         print(
             f"Created schedule "
@@ -396,19 +399,18 @@ class Terminal:
             )
         )
 
-        schedule = (
-            self._schedule_repository.get_by_id(
-                schedule_id
-            )
+        schedule = self._schedule_repository.get_by_id(
+            schedule_id
         )
 
         schedule.is_active = not schedule.is_active
 
-        updated_schedule = (
-            self._schedule_repository.update(
-                schedule
-            )
+        updated_schedule = self._schedule_repository.update(
+            schedule
         )
+
+        # The current Scheduler plan is now stale.
+        self._scheduler.schedules_changed()
 
         status = (
             "active"
@@ -432,6 +434,9 @@ class Terminal:
         self._schedule_repository.delete(
             schedule_id
         )
+
+        # Remove deleted schedule from Scheduler's current plan.
+        self._scheduler.schedules_changed()
 
         print(
             f"Schedule {schedule_id} deleted."
