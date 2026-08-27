@@ -1,4 +1,4 @@
-.PHONY: run test lint deploy logs status
+.PHONY: run test lint frontend-dev frontend-check deploy logs status
 
 run:
 	uv run auto-doser
@@ -8,6 +8,15 @@ test:
 
 lint:
 	uv run ruff check .
+
+frontend-dev:
+	cd frontend && npm run dev
+
+frontend-check:
+	cd frontend && npm run lint
+	cd frontend && npm run typecheck
+	cd frontend && npm run test
+	cd frontend && npm run build
 
 deploy:
 	./deploy/deploy.sh

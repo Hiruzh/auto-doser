@@ -1,8 +1,10 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from auto_doser.api.errors import register_exception_handlers
 from auto_doser.api.routes.calibration import router as calibration_router
@@ -27,6 +29,7 @@ from auto_doser.repositories.schedule.sqlite_schedule import (
 )
 
 DB_PATH = "auto_doser.db"
+FRONTEND_DIST = Path(__file__).resolve().parents[3] / "frontend" / "dist"
 
 def create_hardware() -> PumpHardware:
     hardware_mode = os.getenv(
@@ -153,3 +156,10 @@ register_exception_handlers(app)
 app.include_router(system_router)
 app.include_router(pumps_router)
 app.include_router(calibration_router)
+
+if FRONTEND_DIST.is_dir():
+    app.mount(
+        "/",
+        StaticFiles(directory=FRONTEND_DIST, html=True),
+        name="frontend",
+    )

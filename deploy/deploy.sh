@@ -7,12 +7,21 @@ REMOTE_DIR="${REMOTE_DIR:-/opt/auto-doser}"
 
 echo "Deploying Auto Doser to $TARGET..."
 
+echo "Building frontend..."
+
+(
+    cd frontend
+    npm ci
+    npm run build
+)
+
 rsync -av --delete \
     --exclude '.git/' \
     --exclude '.venv/' \
     --exclude '__pycache__/' \
     --exclude '.pytest_cache/' \
     --exclude '.ruff_cache/' \
+    --exclude 'frontend/node_modules/' \
     ./ \
     "$TARGET:$REMOTE_DIR/"
 
