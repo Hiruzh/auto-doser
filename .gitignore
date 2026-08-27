@@ -22,3 +22,4 @@ config/config.yaml
 .vscode/
 
 .db
+auto_doser.db
