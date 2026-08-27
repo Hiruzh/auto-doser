@@ -1,5 +1,6 @@
 
 from auto_doser.application.clock.monotonic_clock import MonotonicClock as Clock
+from auto_doser.application.safety import SafetyValidator
 from auto_doser.domain.pump import Pump
 from auto_doser.exceptions import PumpStopError
 from auto_doser.hardware.base import PumpHardware
@@ -10,13 +11,16 @@ class CalibrationService:
     def __init__(self, 
                 pump_repository: PumpRepository, 
                 hardware: PumpHardware, 
-                clock: Clock,) -> None:
+                clock: Clock,
+                safety_validator: SafetyValidator,
+                ) -> None:
         self._pump_repository = pump_repository
         self._hardware = hardware
         self._clock = clock
         self._pump: Pump | None = None
         self._start_time: float | None = None
         self._elapsed_time: float | None = None
+        self._safety_validator = safety_validator
 
 
     def start_calibration(self, pump_id: int) -> None:
@@ -64,11 +68,10 @@ class CalibrationService:
             raise ValueError("Calibration was not started.")
         if self._elapsed_time is None:
             raise ValueError("Calibration was not stopped.")
-        if volume_ml <= 0:
-            raise ValueError("Measured volume must be greater than zero.")
-
+        
         # Calculate the new calibration value based on the measured volume and elapsed time
         calibration_ml_per_second = volume_ml / self._elapsed_time
+        self._safety_validator.validate_calibration(calibration_ml_per_second=calibration_ml_per_second)
         self._pump.calibration_ml_per_second = calibration_ml_per_second
         self._pump_repository.update_pump(self._pump)
 

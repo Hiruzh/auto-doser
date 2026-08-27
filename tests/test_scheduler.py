@@ -1,5 +1,5 @@
 import asyncio
-from datetime import datetime, time, timedelta, timezone
+from datetime import UTC, datetime, time
 
 import pytest
 
@@ -65,7 +65,7 @@ def test_calculates_first_dose_of_day() -> None:
         23,
         10,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -81,7 +81,7 @@ def test_calculates_first_dose_of_day() -> None:
         23,
         12,
         5,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 
@@ -94,7 +94,7 @@ def test_calculates_next_dose_after_first_dose() -> None:
         23,
         14,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -108,7 +108,7 @@ def test_calculates_next_dose_after_first_dose() -> None:
         23,
         18,
         5,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 
@@ -121,7 +121,7 @@ def test_calculates_next_dose_after_midnight() -> None:
         23,
         23,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -135,7 +135,7 @@ def test_calculates_next_dose_after_midnight() -> None:
         24,
         0,
         5,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 
@@ -151,7 +151,7 @@ def test_calculates_correct_dose_volume() -> None:
         23,
         10,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -175,7 +175,7 @@ def test_one_dose_per_day_runs_at_start_time() -> None:
         23,
         7,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -190,7 +190,7 @@ def test_one_dose_per_day_runs_at_start_time() -> None:
         23,
         8,
         30,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 
@@ -207,7 +207,7 @@ def test_one_dose_per_day_rolls_to_tomorrow() -> None:
         23,
         9,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -221,7 +221,7 @@ def test_one_dose_per_day_rolls_to_tomorrow() -> None:
         24,
         8,
         30,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 
@@ -236,7 +236,7 @@ def test_staggered_start_time_is_preserved() -> None:
         23,
         18,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -250,7 +250,7 @@ def test_staggered_start_time_is_preserved() -> None:
         23,
         18,
         5,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
 
@@ -263,7 +263,7 @@ def test_exact_schedule_time_runs_now() -> None:
         23,
         12,
         5,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     result = Scheduler.calculate_next_dose(
@@ -282,7 +282,7 @@ async def test_scheduler_submits_due_dose() -> None:
         23,
         12,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     schedule = DoseSchedule(
@@ -336,7 +336,7 @@ async def test_scheduler_dispatches_earliest_schedule_first() -> None:
         23,
         12,
         0,
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
 
     later_schedule = DoseSchedule(

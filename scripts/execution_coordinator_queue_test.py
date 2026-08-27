@@ -1,8 +1,8 @@
 
 from auto_doser.application.calibration import CalibrationService
+from auto_doser.application.clock.monotonic_clock import MonotonicClock
 from auto_doser.application.dosing import DoseExecutor
 from auto_doser.application.execution_coordinator import ExecutionCoordinator
-from auto_doser.application.clock.monotonic_clock import MonotonicClock
 from auto_doser.application.sleeper.real_sleeper import RealSleeper
 from auto_doser.domain.pump import Pump
 from auto_doser.hardware.lgpio_pump import LgpioPumpHardware

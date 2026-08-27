@@ -105,6 +105,7 @@ class ExecutionCoordinator:
             match queued_request.request:
                 case DoseRequest():
                     await self._execute_dose(queued_request.request)
+                    
                 case CalibrationRequest():
                     self._start_calibration(queued_request.request)
                     calibration_started = True

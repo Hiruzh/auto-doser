@@ -4,8 +4,6 @@ from auto_doser.domain.schedule import DoseSchedule
 
 
 class ScheduleRepository(Protocol):
-    def __init__(self, db_path: str) -> None:
-        ...
     def get_by_id(self, schedule_id: int) -> DoseSchedule:
         ...
 

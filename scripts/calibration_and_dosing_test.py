@@ -1,11 +1,11 @@
 from auto_doser.application.real_sleeper import RealSleeper
+from auto_doser.repositories.memory_pump import MemoryPumpRepository
 
 from auto_doser.application.calibration import CalibrationService
-from auto_doser.application.dosing import DoseExecutor, DoseRequest
 from auto_doser.application.clock.monotonic_clock import MonotonicClock
+from auto_doser.application.dosing import DoseExecutor, DoseRequest
 from auto_doser.domain.pump import Pump
 from auto_doser.hardware.lgpio_pump import LgpioPumpHardware
-from auto_doser.repositories.memory_pump import MemoryPumpRepository
 
 DOSE_VOLUME_ML = 5.0
 

@@ -8,6 +8,7 @@ from auto_doser.application.execution_coordinator import (
     ExecutionCoordinator,
 )
 from auto_doser.application.system_state import SystemState
+from auto_doser.exceptions import UnsafeDoseError
 
 
 class BlockingFakeDoseExecutor:
@@ -275,6 +276,39 @@ async def test_dose_failure_enters_fault_state() -> None:
 
 
 @pytest.mark.asyncio
+async def test_unsafe_dose_enters_fault_state() -> None:
+    dosing = FakeDoseExecutor()
+    dosing.error = UnsafeDoseError(
+        "Dose exceeds maximum single dose."
+    )
+
+    calibration = FakeCalibrationService()
+
+    coordinator = ExecutionCoordinator(
+        dosing_executor=dosing,  # type: ignore[arg-type]
+        calibration_service=calibration,  # type: ignore[arg-type]
+    )
+
+    worker = asyncio.create_task(coordinator.run())
+
+    try:
+        request = DoseRequest(
+            pump_id=1,
+            volume_ml=25.0,
+        )
+
+        await coordinator.submit_dose(request)
+
+        await coordinator._request_queue.join()
+
+        assert dosing.executed_requests == [request]
+        assert coordinator.state is SystemState.FAULT
+
+    finally:
+        await cancel_worker(worker)
+
+
+@pytest.mark.asyncio
 async def test_calibration_start_failure_enters_fault_state() -> None:
     dosing = FakeDoseExecutor()
 
@@ -308,7 +342,9 @@ async def test_calibration_stop_failure_enters_fault_state() -> None:
     dosing = FakeDoseExecutor()
 
     calibration = FakeCalibrationService()
-    calibration.stop_error = RuntimeError("Failed to stop calibration")
+    calibration.stop_error = RuntimeError(
+        "Failed to stop calibration"
+    )
 
     coordinator = ExecutionCoordinator(
         dosing_executor=dosing,  # type: ignore[arg-type]
@@ -440,7 +476,10 @@ async def test_requests_are_rejected_while_emergency_stopped() -> None:
         await asyncio.sleep(0)
         await coordinator.emergency_stop()
 
-        with pytest.raises(RuntimeError, match="EMERGENCY_STOPPED"):
+        with pytest.raises(
+            RuntimeError,
+            match="EMERGENCY_STOPPED",
+        ):
             await coordinator.submit_dose(
                 DoseRequest(
                     pump_id=1,
@@ -448,7 +487,10 @@ async def test_requests_are_rejected_while_emergency_stopped() -> None:
                 )
             )
 
-        with pytest.raises(RuntimeError, match="EMERGENCY_STOPPED"):
+        with pytest.raises(
+            RuntimeError,
+            match="EMERGENCY_STOPPED",
+        ):
             await coordinator.start_calibration_request(
                 CalibrationRequest(pump_id=1)
             )

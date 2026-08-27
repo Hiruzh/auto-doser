@@ -6,23 +6,23 @@ from auto_doser.application.execution_coordinator import (
     CalibrationRequest,
     ExecutionCoordinator,
 )
+from auto_doser.application.schedule_service import ScheduleService
 from auto_doser.application.scheduler import Scheduler
 from auto_doser.domain.pump import Pump
 from auto_doser.domain.schedule import DoseSchedule
 from auto_doser.repositories.pump.pump import PumpRepository
-from auto_doser.repositories.schedule.schedule import ScheduleRepository
 
 
 class Terminal:
     def __init__(
         self,
         pump_repository: PumpRepository,
-        schedule_repository: ScheduleRepository,
+        schedule_service: ScheduleService,
         coordinator: ExecutionCoordinator,
         scheduler: Scheduler,
     ) -> None:
         self._pump_repository = pump_repository
-        self._schedule_repository = schedule_repository
+        self._schedule_service = schedule_service
         self._coordinator = coordinator
         self._scheduler = scheduler
 
@@ -293,7 +293,7 @@ class Terminal:
         )
 
     def _list_schedules(self) -> None:
-        schedules = self._schedule_repository.get_all()
+        schedules = self._schedule_service.get_all()
 
         if not schedules:
             print("No schedules configured.")
@@ -378,11 +378,10 @@ class Terminal:
             is_active=True,
         )
 
-        saved_schedule = self._schedule_repository.save(
+        saved_schedule = self._schedule_service.create(
             schedule
         )
 
-        # Wake Scheduler so it reloads its execution plan immediately.
         self._scheduler.schedules_changed()
 
         print(
@@ -399,17 +398,16 @@ class Terminal:
             )
         )
 
-        schedule = self._schedule_repository.get_by_id(
+        schedule = self._schedule_service.get_by_id(
             schedule_id
         )
 
         schedule.is_active = not schedule.is_active
 
-        updated_schedule = self._schedule_repository.update(
+        updated_schedule = self._schedule_service.update(
             schedule
         )
 
-        # The current Scheduler plan is now stale.
         self._scheduler.schedules_changed()
 
         status = (
@@ -431,11 +429,10 @@ class Terminal:
             )
         )
 
-        self._schedule_repository.delete(
+        self._schedule_service.delete(
             schedule_id
         )
 
-        # Remove deleted schedule from Scheduler's current plan.
         self._scheduler.schedules_changed()
 
         print(

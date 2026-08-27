@@ -22,3 +22,9 @@ class ScheduleNotFoundError(RuntimeError):
 
 class ScheduleAlreadyExistsError(RuntimeError):
     pass
+
+class UnsafeDoseError(RuntimeError):
+    pass
+
+class UnsafeCalibrationError(RuntimeError):
+    pass
