@@ -32,6 +32,25 @@ class SQLiteScheduleRepository:
 
         return self._to_schedule(result)
 
+    def get_by_pump_id(self, pump_id: int) -> DoseSchedule | None:
+        """Retrieve a schedule by pump ID."""
+        with sqlite3.connect(self._db_path) as connection:
+            connection.row_factory = sqlite3.Row
+            result = connection.execute(
+                """
+                SELECT id, pump_id, daily_volume_ml, doses_per_day, start_time, is_active
+                FROM schedules
+                WHERE pump_id = ?
+                """,
+                (pump_id,),
+            ).fetchone()
+
+        if result is None:
+            return None
+
+        return self._to_schedule(result)
+
+
     def get_all(self) -> list[DoseSchedule]:
         with sqlite3.connect(self._db_path) as connection:
             connection.row_factory = sqlite3.Row

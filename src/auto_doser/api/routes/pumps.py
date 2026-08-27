@@ -1,9 +1,12 @@
 from fastapi import APIRouter
 
-from auto_doser.api.dependencies import CoordinatorDependency, PumpServiceDependency
+from auto_doser.api.dependencies import CoordinatorDependency, PumpServiceDependency, ScheduleServiceDependency, SchedulerDependency
 from auto_doser.api.schemas.pump import ManualDoseRequest, PumpCreate, PumpResponse, PumpUpdate
+from auto_doser.api.schemas.schedule import ScheduleResponse, ScheduleUpdate
 from auto_doser.application.dosing import DoseRequest
 from auto_doser.domain.pump import Pump
+from auto_doser.domain.schedule import DoseSchedule
+from auto_doser.exceptions import ScheduleNotFoundError
 
 router = APIRouter(
     prefix="/api/v1/pumps",
@@ -102,8 +105,58 @@ def create_response_from_pump(pump: Pump) -> PumpResponse:
     )
 
 
+@router.get("/{pump_id}/schedule")
+def get_schedule(
+    pump_id: int,
+    service: ScheduleServiceDependency,
+) -> ScheduleResponse:
 
+    schedule = service.get_for_pump(pump_id)
 
+    if schedule is not None:
+        return create_schedule_response_from_dose_schedule(schedule)
+    else:
+        raise ScheduleNotFoundError(f"Could not find schedule for pump {pump_id}")
+
+@router.put("/{pump_id}/schedule")
+def set_schedule(
+    pump_id: int,
+    request: ScheduleUpdate,
+    service: ScheduleServiceDependency,
+    scheduler: SchedulerDependency,
+) -> ScheduleResponse:
+
+    schedule = DoseSchedule(
+        pump_id=pump_id,
+        daily_volume_ml=request.daily_volume_ml,
+        doses_per_day=request.doses_per_day,
+        start_time=request.start_time,
+        is_active=request.is_active,
+    )
+
+    
+    dose_schedule = service.set_for_pump(schedule)
+    scheduler.schedules_changed()
+    return create_schedule_response_from_dose_schedule(
+        dose_schedule
+    )
+
+@router.delete("/{pump_id}/schedule")
+def delete_schedule(
+    pump_id: int,
+    service: ScheduleServiceDependency,
+    scheduler: SchedulerDependency,
+) -> None:
+    service.delete_for_pump(pump_id)
+    scheduler.schedules_changed()
+
+def create_schedule_response_from_dose_schedule(dose_schedule: DoseSchedule) -> ScheduleResponse:
+    return ScheduleResponse(
+        daily_volume_ml=dose_schedule.daily_volume_ml,
+        doses_per_day=dose_schedule.doses_per_day,
+        start_time=dose_schedule.start_time,
+        is_active=dose_schedule.is_active,
+    )
 
 
 

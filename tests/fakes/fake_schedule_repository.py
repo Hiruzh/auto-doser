@@ -29,9 +29,22 @@ class FakeScheduleRepository:
             f"Could not find schedule with id {schedule_id}"
         )
 
-        raise ScheduleNotFoundError(
-            f"Could not find schedule with id {schedule_id}"
-        )
+    def get_by_pump_id(
+        self,
+        pump_id: int,
+    ) -> DoseSchedule | None:
+        for schedule in self._schedules:
+            if schedule.pump_id == pump_id:
+                return DoseSchedule(
+                    id=schedule.id,
+                    pump_id=schedule.pump_id,
+                    daily_volume_ml=schedule.daily_volume_ml,
+                    doses_per_day=schedule.doses_per_day,
+                    start_time=schedule.start_time,
+                    is_active=schedule.is_active,
+                )
+
+        return None
 
     def get_all(self) -> list[DoseSchedule]:
         return [

@@ -44,11 +44,11 @@ def create_test_client(
 
 def test_start_calibration_submits_request() -> None:
     coordinator = FakeCoordinator()
-    client = create_test_client(coordinator)
 
-    response = client.post(
-        "/api/v1/calibration/start/1"
-    )
+    with create_test_client(coordinator) as client:
+        response = client.post(
+            "/api/v1/calibration/start/1"
+        )
 
     assert response.status_code == 202
 
@@ -61,11 +61,11 @@ def test_start_calibration_submits_request() -> None:
 
 def test_stop_calibration() -> None:
     coordinator = FakeCoordinator()
-    client = create_test_client(coordinator)
 
-    response = client.post(
-        "/api/v1/calibration/stop"
-    )
+    with create_test_client(coordinator) as client:
+        response = client.post(
+            "/api/v1/calibration/stop"
+        )
 
     assert response.status_code == 200
     assert coordinator.stop_calibration_calls == 1
@@ -73,14 +73,14 @@ def test_stop_calibration() -> None:
 
 def test_complete_calibration() -> None:
     coordinator = FakeCoordinator()
-    client = create_test_client(coordinator)
 
-    response = client.post(
-        "/api/v1/calibration/complete",
-        json={
-            "measured_volume_ml": 12.5,
-        },
-    )
+    with create_test_client(coordinator) as client:
+        response = client.post(
+            "/api/v1/calibration/complete",
+            json={
+                "measured_volume_ml": 12.5,
+            },
+        )
 
     assert response.status_code == 200
 
@@ -91,14 +91,14 @@ def test_complete_calibration() -> None:
 
 def test_complete_calibration_rejects_zero_volume() -> None:
     coordinator = FakeCoordinator()
-    client = create_test_client(coordinator)
 
-    response = client.post(
-        "/api/v1/calibration/complete",
-        json={
-            "measured_volume_ml": 0,
-        },
-    )
+    with create_test_client(coordinator) as client:
+        response = client.post(
+            "/api/v1/calibration/complete",
+            json={
+                "measured_volume_ml": 0,
+            },
+        )
 
     assert response.status_code == 422
     assert coordinator.completed_volumes == []
@@ -106,14 +106,14 @@ def test_complete_calibration_rejects_zero_volume() -> None:
 
 def test_complete_calibration_rejects_negative_volume() -> None:
     coordinator = FakeCoordinator()
-    client = create_test_client(coordinator)
 
-    response = client.post(
-        "/api/v1/calibration/complete",
-        json={
-            "measured_volume_ml": -5.0,
-        },
-    )
+    with create_test_client(coordinator) as client:
+        response = client.post(
+            "/api/v1/calibration/complete",
+            json={
+                "measured_volume_ml": -5.0,
+            },
+        )
 
     assert response.status_code == 422
     assert coordinator.completed_volumes == []

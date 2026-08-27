@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 from auto_doser.exceptions import (
     PumpAlreadyExistsError,
+    PumpNotCalibratedError,
     PumpNotFoundError,
     ScheduleAlreadyExistsError,
     ScheduleNotFoundError,
@@ -58,3 +59,16 @@ def register_exception_handlers(app: FastAPI) -> None:
                 "detail": str(error),
             },
         )
+
+    @app.exception_handler(PumpNotCalibratedError)
+    async def pump_not_calibrated(
+        request: Request,
+        error: PumpNotCalibratedError,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=409,
+            content={
+                "detail": str(error),
+            },
+        )
+    

@@ -86,7 +86,8 @@ async def lifespan(app: FastAPI):
     )
 
     schedule_service = ScheduleService(
-        repository=schedule_repository,
+        schedule_repository=schedule_repository,
+        pump_repository=pump_repository,
         safety_validator=safety_validator,
     )
 

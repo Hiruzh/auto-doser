@@ -28,3 +28,6 @@ class UnsafeDoseError(RuntimeError):
 
 class UnsafeCalibrationError(RuntimeError):
     pass
+
+class PumpNotCalibratedError(ValueError):
+    pass
