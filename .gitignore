@@ -12,6 +12,7 @@ __pycache__/
 # Build output
 dist/
 build/
+node_modules/
 
 # Local configuration / secrets
 .env

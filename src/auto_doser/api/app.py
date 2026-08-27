@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from auto_doser.api.errors import register_exception_handlers
+from auto_doser.api.routes.calibration import router as calibration_router
 from auto_doser.api.routes.pumps import router as pumps_router
 from auto_doser.api.routes.system import router as system_router
 from auto_doser.application.calibration import CalibrationService
@@ -151,3 +152,4 @@ register_exception_handlers(app)
 
 app.include_router(system_router)
 app.include_router(pumps_router)
+app.include_router(calibration_router)
