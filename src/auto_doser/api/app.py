@@ -1,10 +1,12 @@
 import asyncio
-from contextlib import asynccontextmanager
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
 from auto_doser.api.errors import register_exception_handlers
+from auto_doser.api.routes.pumps import router as pumps_router
+from auto_doser.api.routes.system import router as system_router
 from auto_doser.application.calibration import CalibrationService
 from auto_doser.application.clock.monotonic_clock import MonotonicClock
 from auto_doser.application.clock.system_clock import SystemClock
@@ -16,17 +18,12 @@ from auto_doser.application.schedule_service import ScheduleService
 from auto_doser.application.scheduler import Scheduler
 from auto_doser.application.sleeper.async_sleeper import AsyncSleeper
 from auto_doser.domain.safety import SafetyLimits
-
 from auto_doser.hardware.base import PumpHardware
 from auto_doser.hardware.simulated_pump import SimulatedPumpHardware
-
 from auto_doser.repositories.pump.sqlite_pump import SQLitePumpRepository
 from auto_doser.repositories.schedule.sqlite_schedule import (
     SQLiteScheduleRepository,
 )
-
-from auto_doser.api.routes.system import router as system_router
-from auto_doser.api.routes.pumps import router as pumps_router
 
 DB_PATH = "auto_doser.db"
 
@@ -119,7 +116,7 @@ async def lifespan(app: FastAPI):
     app.state.scheduler = scheduler
     app.state.hardware = hardware
     app.state.pump_service = pump_service
-
+    app.state.calibration_service = calibration_service
     try:
         yield
 

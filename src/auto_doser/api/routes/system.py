@@ -1,7 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from auto_doser.api.dependencies import get_coordinator
-from auto_doser.application.execution_coordinator import ExecutionCoordinator
+from auto_doser.api.dependencies import CoordinatorDependency
 
 router = APIRouter(
     prefix="/api/v1",
@@ -17,7 +16,7 @@ def health() -> dict[str, str]:
 
 @router.get("/status")
 def get_status(
-    coordinator: ExecutionCoordinator = Depends(get_coordinator),
+    coordinator: CoordinatorDependency,
 ) -> dict[str, str]:
 
 
@@ -27,7 +26,7 @@ def get_status(
 
 @router.post("/emergency-stop")
 async def emergency_stop(
-    coordinator: ExecutionCoordinator = Depends(get_coordinator),
+    coordinator: CoordinatorDependency,
     ) -> dict[str, str]:
     await coordinator.emergency_stop()
 
@@ -35,7 +34,7 @@ async def emergency_stop(
 
 @router.post("/reset")
 async def reset(
-    coordinator: ExecutionCoordinator = Depends(get_coordinator),
+    coordinator: CoordinatorDependency,
         ) -> dict[str, str]:
     coordinator.reset()
     

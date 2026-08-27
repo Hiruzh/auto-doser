@@ -2,7 +2,7 @@ from auto_doser.domain.pump import Pump
 from auto_doser.repositories.pump.pump import PumpRepository
 
 
-class PumpService():
+class PumpService:
     def __init__(self, pump_repository: PumpRepository) -> None:
         self._pump_repository = pump_repository 
 

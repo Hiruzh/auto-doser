@@ -1,10 +1,8 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from auto_doser.api.dependencies import get_coordinator, get_pump_service
+from auto_doser.api.dependencies import CoordinatorDependency, PumpServiceDependency
 from auto_doser.api.schemas.pump import ManualDoseRequest, PumpCreate, PumpResponse, PumpUpdate
 from auto_doser.application.dosing import DoseRequest
-from auto_doser.application.execution_coordinator import ExecutionCoordinator
-from auto_doser.application.pump_service import PumpService
 from auto_doser.domain.pump import Pump
 
 router = APIRouter(
@@ -15,7 +13,7 @@ router = APIRouter(
 
 @router.get("")
 def get_pumps(
-    service: PumpService = Depends(get_pump_service),
+    service: PumpServiceDependency,
 ) -> list[PumpResponse]:
     return [
         create_response_from_pump(pump)
@@ -26,14 +24,14 @@ def get_pumps(
 @router.get("/{pump_id}")
 def get_pump(
     pump_id: int,
-    service: PumpService = Depends(get_pump_service),
+    service: PumpServiceDependency,
 ) -> PumpResponse:
     return create_response_from_pump(service.get_pump(pump_id))
 
 @router.post("")
 def create_pump(
     request: PumpCreate,
-    service: PumpService = Depends(get_pump_service),
+    service: PumpServiceDependency,
 ) -> PumpResponse:
     pump = Pump(
         id=None,
@@ -53,7 +51,7 @@ def create_pump(
 def update_pump(
     request: PumpUpdate,
     pump_id: int,
-    service: PumpService = Depends(get_pump_service),
+    service: PumpServiceDependency,
 ) -> PumpResponse:
     old_pump = service.get_pump(pump_id)
     pump = Pump(
@@ -69,7 +67,7 @@ def update_pump(
 @router.delete("/{pump_id}")
 def delete_pump(
     pump_id: int,
-    service: PumpService = Depends(get_pump_service),
+    service: PumpServiceDependency,
 ) -> None:
     service.delete_pump(pump_id)
     
@@ -78,7 +76,7 @@ def delete_pump(
 async def dose(
     pump_id: int,
     request: ManualDoseRequest,
-    coordinator: ExecutionCoordinator = Depends(get_coordinator)
+    coordinator: CoordinatorDependency
     ) -> dict[str,str]:
     await coordinator.submit_dose(
         DoseRequest(
@@ -102,6 +100,10 @@ def create_response_from_pump(pump: Pump) -> PumpResponse:
         calibration_ml_per_second=pump.calibration_ml_per_second,
         is_active=pump.is_active,
     )
+
+
+
+
 
 
 

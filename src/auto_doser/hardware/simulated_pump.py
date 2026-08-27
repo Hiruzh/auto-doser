@@ -2,7 +2,6 @@ import logging
 
 from auto_doser.domain.pump import Pump
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -15,7 +14,6 @@ class SimulatedPumpHardware:
         )
     def _ensure_claimed(self, pump: Pump) -> None:
         """Ensure that the GPIO pin for the pump is claimed for output."""
-        ...
         
     def stop(self, pump: Pump) -> None:
         logger.info(
