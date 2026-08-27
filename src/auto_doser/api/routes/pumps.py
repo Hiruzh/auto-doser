@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends
 
-from auto_doser.api.dependencies import get_pump_service
-from auto_doser.api.schemas.pump import PumpCreate, PumpResponse, PumpUpdate
+from auto_doser.api.dependencies import get_coordinator, get_pump_service
+from auto_doser.api.schemas.pump import ManualDoseRequest, PumpCreate, PumpResponse, PumpUpdate
+from auto_doser.application.dosing import DoseRequest
+from auto_doser.application.execution_coordinator import ExecutionCoordinator
 from auto_doser.application.pump_service import PumpService
 from auto_doser.domain.pump import Pump
 
@@ -72,9 +74,22 @@ def delete_pump(
     service.delete_pump(pump_id)
     
 
-@router.post("/{pump_id}/dose")
-async def dose(pump_id: int):
-    ...
+@router.post("/{pump_id}/dose", status_code=202)
+async def dose(
+    pump_id: int,
+    request: ManualDoseRequest,
+    coordinator: ExecutionCoordinator = Depends(get_coordinator)
+    ) -> dict[str,str]:
+    await coordinator.submit_dose(
+        DoseRequest(
+            pump_id=pump_id,
+            volume_ml=request.volume_ml,
+        )
+    )
+    return{
+        "status":"queued"
+    }
+    
 
 def create_response_from_pump(pump: Pump) -> PumpResponse:
     if pump.id is None:

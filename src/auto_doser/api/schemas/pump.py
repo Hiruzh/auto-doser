@@ -28,3 +28,6 @@ class PumpResponse(BaseModel):
     pwm_duty_cycle: float
     calibration_ml_per_second: float | None
     is_active: bool
+
+class ManualDoseRequest(BaseModel):
+    volume_ml: float = Field(gt=0)

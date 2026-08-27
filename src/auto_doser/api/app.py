@@ -4,6 +4,7 @@ import os
 
 from fastapi import FastAPI
 
+from auto_doser.api.errors import register_exception_handlers
 from auto_doser.application.calibration import CalibrationService
 from auto_doser.application.clock.monotonic_clock import MonotonicClock
 from auto_doser.application.clock.system_clock import SystemClock
@@ -25,6 +26,7 @@ from auto_doser.repositories.schedule.sqlite_schedule import (
 )
 
 from auto_doser.api.routes.system import router as system_router
+from auto_doser.api.routes.pumps import router as pumps_router
 
 DB_PATH = "auto_doser.db"
 
@@ -147,4 +149,7 @@ app = FastAPI(
     title="Auto Doser API",
     lifespan=lifespan,
 )
+register_exception_handlers(app)
+
 app.include_router(system_router)
+app.include_router(pumps_router)

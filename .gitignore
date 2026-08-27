@@ -20,3 +20,5 @@ config/config.yaml
 # Editors
 .idea/
 .vscode/
+
+.db
