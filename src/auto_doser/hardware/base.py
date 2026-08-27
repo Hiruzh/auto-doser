@@ -23,3 +23,6 @@ class PumpHardware(Protocol):
     def close(self) -> None:
         """Release any claimed GPIO pins and clean up resources."""
         ...
+
+    def all_off(self, pumps: list[Pump]) -> None:
+        ...

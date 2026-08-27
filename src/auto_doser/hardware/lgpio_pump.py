@@ -47,3 +47,20 @@ class LgpioPumpHardware:
             lgpio.gpio_write(self._chip, gpio_pin, 0) # type: ignore
 
         lgpio.gpiochip_close(self._chip) # type: ignore
+
+    def all_off(self, pumps: list[Pump]) -> None:
+        for pump in pumps:
+            self._ensure_claimed(pump)
+
+            lgpio.tx_pwm( # type: ignore
+                self._chip,
+                pump.gpio_pin,
+                self.PWM_FREQUENCY_HZ,
+                0,
+            )
+
+            lgpio.gpio_write( # type: ignore
+                self._chip,
+                pump.gpio_pin,
+                0,
+            )

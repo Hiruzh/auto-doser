@@ -29,6 +29,8 @@ async def main() -> None:
     monotonic_clock = MonotonicClock()
     datetime_clock = SystemClock()
 
+    hardware.all_off(pump_repository.get_all())
+
     safety_limits = SafetyLimits(
         max_single_dose_ml=20.0,
         max_continuous_runtime_seconds=120.0,
@@ -52,6 +54,7 @@ async def main() -> None:
         pump_repository=pump_repository,
         hardware=hardware,
         clock=monotonic_clock,
+        safety_validator=safety_validator,
     )
 
     coordinator = ExecutionCoordinator(
@@ -102,7 +105,12 @@ async def main() -> None:
         except asyncio.CancelledError:
             pass
 
-        hardware.close()
+        try:
+            hardware.all_off(
+                pump_repository.get_all()
+            )
+        finally:
+            hardware.close()
 
 
 if __name__ == "__main__":
