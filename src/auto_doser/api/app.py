@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from auto_doser.api.auth import require_auth
 from auto_doser.api.errors import register_exception_handlers
 from auto_doser.api.routes.calibration import router as calibration_router
 from auto_doser.api.routes.pumps import router as pumps_router
@@ -151,6 +152,7 @@ app = FastAPI(
     title="Auto Doser API",
     lifespan=lifespan,
 )
+app.middleware("http")(require_auth)
 register_exception_handlers(app)
 
 app.include_router(system_router)
