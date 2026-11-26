@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Auto Doser",
+        "description": "Use the local device address and the password for the doser account.",
+        "data": {
+          "url": "Device URL",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Update Auto Doser password",
+        "data": { "password": "Password" }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the Auto Doser API.",
+      "invalid_auth": "The password was not accepted.",
+      "invalid_url": "Enter the HTTP or HTTPS address of the device, without a path."
+    },
+    "abort": {
+      "already_configured": "This doser is already configured.",
+      "reauth_successful": "Auto Doser credentials updated."
+    }
+  }
+}
